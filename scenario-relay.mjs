@@ -42,11 +42,11 @@ export async function scenarioRelay(seed, feed, shape) {
       }else if(frame[0]==='CLOSE'){
         active.delete(frame[1]);
       }else if(frame[0]==='EVENT'){
-        const record={event:frame[1],ack:false};
+        const record={event:frame[1],ack:null};
         publications.push(record);
         later(()=>{
           if(ws.readyState!==WebSocket.OPEN)return;
-          send(['OK',record.event.id,true,'stored']);record.ack=true;
+          record.ack=['OK',record.event.id,true,'stored'];send(record.ack);
         },shape.ackMs);
       }
     });

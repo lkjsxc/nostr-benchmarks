@@ -71,18 +71,21 @@ const adapters = {
 
 async function read(filter,expected) {
   const begin=performance.now(), seen=new Set();
-  let first=null,last=null,duplicates=0,eose=false,sub,timer;
+  let first=null,tenth=null,hundredth=null,last=null,callbackDuplicates=0,eose=false,sub,timer;
   try {
     return await new Promise((resolve,reject)=>{
       function complete(){
-        if(eose&&seen.size>=expected)resolve({first,last,duplicates,ids:[...seen]});
+        if(eose&&seen.size>=expected)resolve({first,tenth,hundredth,last,callbackDuplicates,ids:[...seen]});
       }
       timer=setTimeout(()=>reject(Error('timeout: '+seen.size+'/'+expected+' eose='+eose)),15000);
       sub=client.subscribe(filter,{
         onEvent(e){
-          if(seen.has(e.id)){duplicates++;return;}
+          if(seen.has(e.id)){callbackDuplicates++;return;}
           const now=performance.now()-begin;
-          first??=now;last=now;seen.add(e.id);complete();
+          first??=now;last=now;seen.add(e.id);
+          if(seen.size===10)tenth=now;
+          if(seen.size===100)hundredth=now;
+          complete();
         },
         onEose(){eose=true;complete();},
         onError:reject

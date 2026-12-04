@@ -20,7 +20,7 @@ export function install(adapter) {
     async function read(filters) {
       const begin = performance.now();
       const ids = [], seen = new Set(), subs = [];
-      let first = null, last = null, eoses = 0, duplicates = 0;
+      let first = null, tenth = null, hundredth = null, last = null, eoses = 0, duplicates = 0;
       try {
         return await new Promise((resolve, reject) => {
           const timeout = setTimeout(() => reject(Error('timeout at '+ids.length+' events; EOSE '+eoses)), 15000);
@@ -33,13 +33,15 @@ export function install(adapter) {
                 first ??= elapsed;
                 last = elapsed;
                 ids.push(event.id);
+                if (ids.length === 10) tenth = elapsed;
+                if (ids.length === 100) hundredth = elapsed;
                 seen.add(event.id);
               },
               onEose() {
                 if (++eoses === filters.length) {
                   const eose = performance.now() - begin;
                   clearTimeout(timeout);
-                  resolve({ first, last, eose, ids, duplicates, eoses });
+                  resolve({ first, tenth, hundredth, last, eose, ids, duplicates, eoses });
                 }
               },
               onError: fail
@@ -52,7 +54,7 @@ export function install(adapter) {
       if (operation === 'startup') return { ready };
       if (operation === 'receipt') {
         const result = await read(groups);
-        return { ready, ...result, constructionToFirst: ready + result.first };
+        return { ready, ...result, constructionToFirst: ready + result.first, receiptRate: result.ids.length * 1000 / Math.max(result.last, 0.001) };
       }
       if (operation === 'publish') {
         await read([[{ kinds: [1], limit: 0 }]]);

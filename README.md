@@ -14,7 +14,9 @@ This installs the locked dependencies, installs the pinned Playwright Chromium, 
 
 ## Recorded results
 
-The published lava89lib 0.1.0 run includes rx-nostr and Applesauce. See the [controlled results](results/2026-12-04/npm-0.1.0/README.md), [raw controlled observations](results/2026-12-04/npm-0.1.0/runs.jsonl), [warm multi-relay results](results/2026-12-04/npm-0.1.0/scenario/README.md), and [raw scenario observations](results/2026-12-04/npm-0.1.0/scenario/runs.jsonl). The [controlled environment](results/2026-12-04/npm-0.1.0/environment.json) and [scenario environment](results/2026-12-04/npm-0.1.0/scenario/environment.json) record versions, corpus hashes and settings.
+The expanded lava89lib 0.1.0 run measures ten browser configurations. See the [controlled results](results/2026-12-04/expanded-npm-0.1.0/README.md), [raw controlled observations](results/2026-12-04/expanded-npm-0.1.0/runs.jsonl), [warm multi-relay results](results/2026-12-04/expanded-npm-0.1.0/scenario/README.md), and [raw scenario observations](results/2026-12-04/expanded-npm-0.1.0/scenario/runs.jsonl). The [controlled environment](results/2026-12-04/expanded-npm-0.1.0/environment.json) and [scenario environment](results/2026-12-04/expanded-npm-0.1.0/scenario/environment.json) record versions, corpus hashes and settings.
+
+The first published-package run covered six configurations. Its [controlled results](results/2026-12-04/npm-0.1.0/README.md) and [warm results](results/2026-12-04/npm-0.1.0/scenario/README.md) are also available.
 
 The earlier run used the original three libraries and a different lava89lib build. Its [controlled results](results/2026-12-04/README.md), [warm results](results/2026-12-04/scenario/README.md), and [forced-timeout check](results/2026-12-04/checks/README.md) remain available.
 
@@ -22,10 +24,11 @@ Compare the library timings within each recorded run. Each run measured all its 
 
 ## What the recorded results show
 
-- **Controlled bulk receipt.** lava89lib has the lowest median at every acceptance milestone for both bulk workloads. It finishes 2,000 verified receipts in 485.2 ms (4,122 events/s). The next-lowest median is 868.8 ms for rx-nostr with its verification Worker, and rx-nostr on the main thread takes 1,182.4 ms.
-- **Cold first event and publish.** nostr-tools reaches the first valid event in 7.5 ms from construction and a signed publish OK in 5.2 ms. Applesauce follows at 9.4 and 5.6 ms, with overlapping observed ranges for both operations. lava89lib takes 29.1 and 10.0 ms. nostr-tools also has the lowest median in both standalone verification batches.
-- **Warm paced multi-relay.** lava89lib reaches the first event in 183.2 ms and the final event in 567.0 ms. The other five arms have overlapping ranges, with first-event medians of 14.5–15.7 ms and final medians of 398.7–399.7 ms. Median steady receipt is about 465–466 unique events/s for all six arms. The delayed relay dominates all-relay publish, with medians between 154.4 and 157.9 ms.
-- All 259 controlled samples and 54 warm samples passed. Every warm sample accepted the same 180 distinct valid events, rejected all 12 distinct invalid IDs, and saw the same 163 repeated valid and 12 repeated invalid frames. The tables show the observed ranges and sample counts for each operation.
+- **Controlled bulk receipt.** lava89lib has the lowest completion median for both bulk workloads. It finishes 2,000 verified receipts in 425.3 ms (4,703 events/s). The next-lowest medians are 641.0 ms for nostr-tools with Wasm and 654.1 ms for Snort with Wasm. Those two observed ranges overlap.
+- **Cold first event and publish.** Pure JavaScript nostr-tools has the lowest medians at 7.1 ms from construction to the first valid event and 3.7 ms from signed publish to OK. Nostrify records 8.9 and 4.7 ms. lava89lib takes 28.6 and 9.9 ms.
+- **Standalone verification.** Snort with Wasm has the lowest median on both batches. On 2,200 mixed events it takes 384.6 ms, and nostr-tools with Wasm takes 420.9 ms. Their observed ranges overlap. lava89lib lacks a public standalone verifier.
+- **Warm paced multi-relay.** lava89lib reaches the first event in 183.7 ms and the final event in 567.2 ms. The other nine arms have overlapping ranges, with first-event medians of 14.1–15.8 ms and final medians of 397.8–399.2 ms. Median steady receipt is about 466–467 unique events/s across all ten arms. The delayed relay dominates all-relay publish, with medians between 153.8 and 158.3 ms.
+- All 434 controlled samples and 90 warm samples passed. Every warm sample accepted the same 180 distinct valid events, rejected all 12 distinct invalid IDs, and saw the same 163 repeated valid and 12 repeated invalid frames. The tables show the observed ranges and sample counts for each operation.
 
 ## Comparisons
 
@@ -61,7 +64,7 @@ Run the separate scenario from a clean checkout with:
 npm run benchmark:scenario
 ```
 
-Results are written to `results/latest/scenario/`. Set `SCENARIO_ROUNDS=1` for a smoke run or `SCENARIO_RESULTS_DIR` for a separate output directory. The recorded [nine-round scenario](results/2026-12-04/npm-0.1.0/scenario/README.md) reports median / observed minimum / observed maximum for each operation.
+Results are written to `results/latest/scenario/`. Set `SCENARIO_ROUNDS=1` for a smoke run or `SCENARIO_RESULTS_DIR` for a separate output directory. The recorded [nine-round scenario](results/2026-12-04/expanded-npm-0.1.0/scenario/README.md) reports median / observed minimum / observed maximum for each operation.
 
 Each sample uses three local WebSocket relays. A 24-event seed subscription warms the client, all connections and repeat authors before measurement; its timestamp range is disjoint from the measured timeline. The latter contains 180 distinct valid kind-1 events and 12 distinct invalid events (six corrupted signatures, six incorrect IDs), with overlapping relay feeds and deterministic duplicates. There are 343 valid frame deliveries and 24 invalid frame deliveries across the three relays. Valid content mixes short notes (60%), notes with approximately 2 KiB of content (25%), and tag-heavy notes with 24 tags (15%). Fixed test keys and repeat authors are used throughout. One final valid event is available only from the slow relay.
 

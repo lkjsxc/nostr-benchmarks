@@ -1,0 +1,142 @@
+{
+  "lava89lib": {
+    "version": "0.1.0",
+    "npmTarballBytes": 490978,
+    "browserGzipBytes": 403789,
+    "assets": [
+      {
+        "file": "assets/lava89_engine_bg-BwhbsrDI.wasm",
+        "bytes": 1193855,
+        "gzipBytes": 385012
+      },
+      {
+        "file": "assets/lava89lib-DrjnuUcb.js",
+        "bytes": 31900,
+        "gzipBytes": 13138
+      },
+      {
+        "file": "assets/worker-BHK7kfi-.js",
+        "bytes": 16785,
+        "gzipBytes": 5639
+      }
+    ]
+  },
+  "nostr-tools": {
+    "version": "2.26.1",
+    "npmTarballBytes": 1138700,
+    "browserGzipBytes": 15285,
+    "assets": [
+      {
+        "file": "assets/nostr-tools-CmktPIBZ.js",
+        "bytes": 41497,
+        "gzipBytes": 15285
+      }
+    ]
+  },
+  "nostr-tools-wasm": {
+    "version": "2.26.1",
+    "npmTarballBytes": 1138700,
+    "browserGzipBytes": 134518,
+    "assets": [
+      {
+        "file": "assets/nostr-tools-wasm-DI421-bX.js",
+        "bytes": 333792,
+        "gzipBytes": 134518
+      }
+    ]
+  },
+  "ndk": {
+    "version": "3.0.3",
+    "npmTarballBytes": 901734,
+    "browserGzipBytes": 117043,
+    "assets": [
+      {
+        "file": "assets/ndk-DcF5XdqU.js",
+        "bytes": 391714,
+        "gzipBytes": 117043
+      }
+    ]
+  },
+  "rx-nostr": {
+    "version": "3.7.8",
+    "npmTarballBytes": 358802,
+    "browserGzipBytes": 44671,
+    "assets": [
+      {
+        "file": "assets/rx-nostr-CpSIVD0v.js",
+        "bytes": 131626,
+        "gzipBytes": 44671
+      }
+    ]
+  },
+  "rx-nostr-worker": {
+    "version": "3.7.8",
+    "npmTarballBytes": 358802,
+    "browserGzipBytes": 62420,
+    "assets": [
+      {
+        "file": "assets/rx-nostr-worker-ByolK9Yf.js",
+        "bytes": 133968,
+        "gzipBytes": 45549
+      },
+      {
+        "file": "assets/rx-nostr-worker-DEdCgJyZ.js",
+        "bytes": 57963,
+        "gzipBytes": 16871
+      }
+    ]
+  },
+  "applesauce": {
+    "version": "7.2.0",
+    "npmTarballBytes": 81655,
+    "browserGzipBytes": 47924,
+    "assets": [
+      {
+        "file": "assets/applesauce-CCsCTWx8.js",
+        "bytes": 142019,
+        "gzipBytes": 47924
+      }
+    ]
+  },
+  "nostrify": {
+    "version": "0.55.1",
+    "npmTarballBytes": 147310,
+    "browserGzipBytes": 69997,
+    "assets": [
+      {
+        "file": "assets/nostrify-CYM6UxGB.js",
+        "bytes": 222239,
+        "gzipBytes": 69997
+      }
+    ]
+  },
+  "snort": {
+    "version": "2.2.1",
+    "npmTarballBytes": 293399,
+    "browserGzipBytes": 71016,
+    "assets": [
+      {
+        "file": "assets/snort-qST4J8GB.js",
+        "bytes": 209689,
+        "gzipBytes": 71016
+      }
+    ]
+  },
+  "snort-wasm": {
+    "version": "2.2.1",
+    "npmTarballBytes": 293399,
+    "browserGzipBytes": 1257120,
+    "assets": [
+      {
+        "file": "assets/snort-wasm-BcIgdwOA.js",
+        "bytes": 217533,
+        "gzipBytes": 73833
+      },
+      {
+        "file": "assets/system_wasm_bg-B-KEuJdG.wasm",
+        "bytes": 1397924,
+        "gzipBytes": 1183287
+      }
+    ]
+  }
+}

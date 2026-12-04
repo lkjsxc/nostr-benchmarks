@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04T05:26:22.748Z",
+  "node": "v24.18.1",
+  "npm": "11.16.0",
+  "chromium": "158.0.8127.18",
+  "platform": "linux",
+  "kernel": "7.3.6-arch1-2",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "logicalCpus": 32,
+  "rounds": 7,
+  "sampleTimeoutMs": 30000,
+  "versions": {
+    "lava89lib": "0.1.0",
+    "nostr-tools": "2.26.1",
+    "nostr-tools-wasm": "2.26.1",
+    "ndk": "3.0.3",
+    "rx-nostr": "3.7.8",
+    "rx-nostr-worker": "3.7.8",
+    "applesauce": "7.2.0",
+    "nostrify": "0.55.1",
+    "snort": "2.2.1",
+    "snort-wasm": "2.2.1"
+  },
+  "rxNostrCryptoVersion": "3.1.6",
+  "nostrWasmVersion": "0.1.0",
+  "snortWasmVersion": "2.0.1",
+  "corpusSha256": "6faf50015e48119a05d9d05e37b82552b05f18f90b63544e01864c1d490151fa"
+}

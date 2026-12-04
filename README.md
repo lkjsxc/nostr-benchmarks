@@ -18,6 +18,8 @@ The published lava89lib 0.1.0 run includes rx-nostr and Applesauce. See the [con
 
 The earlier run used the original three libraries and a different lava89lib build. Its [controlled results](results/2026-12-04/README.md), [warm results](results/2026-12-04/scenario/README.md), and [forced-timeout check](results/2026-12-04/checks/README.md) remain available.
 
+Compare the library timings within each recorded run. Each run measured all its libraries on the same shared host.
+
 ## What the recorded results show
 
 - **Controlled bulk receipt.** lava89lib has the lowest median at every acceptance milestone for both bulk workloads. It finishes 2,000 verified receipts in 485.2 ms (4,122 events/s). The next-lowest median is 868.8 ms for rx-nostr with its verification Worker, and rx-nostr on the main thread takes 1,182.4 ms.

@@ -14,14 +14,16 @@ This installs the locked dependencies, installs the pinned Playwright Chromium, 
 
 ## Recorded results
 
-See the [controlled results](results/2026-12-04/README.md), [raw controlled observations](results/2026-12-04/runs.jsonl), [warm multi-relay results](results/2026-12-04/scenario/README.md), and [raw scenario observations](results/2026-12-04/scenario/runs.jsonl). The [controlled environment](results/2026-12-04/environment.json) and [scenario environment](results/2026-12-04/scenario/environment.json) record versions, corpus hashes and settings.
+The published lava89lib 0.1.0 run includes rx-nostr and Applesauce. See the [controlled results](results/2026-12-04/npm-0.1.0/README.md), [raw controlled observations](results/2026-12-04/npm-0.1.0/runs.jsonl), [warm multi-relay results](results/2026-12-04/npm-0.1.0/scenario/README.md), and [raw scenario observations](results/2026-12-04/npm-0.1.0/scenario/runs.jsonl). The [controlled environment](results/2026-12-04/npm-0.1.0/environment.json) and [scenario environment](results/2026-12-04/npm-0.1.0/scenario/environment.json) record versions, corpus hashes and settings.
+
+The earlier run used the original three libraries and a different lava89lib build. Its [controlled results](results/2026-12-04/README.md), [warm results](results/2026-12-04/scenario/README.md), and [forced-timeout check](results/2026-12-04/checks/README.md) remain available.
 
 ## What the recorded results show
 
-- **Controlled bulk receipt:** lava89lib leads all first/10th/100th/final acceptance milestones for the 320- and 2,000-event workloads. For 2,000 valid events, median completion is 433.9 ms (4,609 events/s), versus 818.9 ms (2,442/s) for nostr-tools and 1,140.5 ms (1,754/s) for NDK. This is verified browser receipt, not standalone signature verification.
-- **Cold startup, one-event receipt and publish:** nostr-tools has the lowest recorded median readiness, construction-to-first single event and signed publish-to-OK times. Readiness contracts are different; construction-to-first is the user-visible cold reading measurement. nostr-tools also leads the two standalone verification-only workloads against NDK; lava89lib has no comparable public API.
-- **Warm paced multi-relay:** nostr-tools reaches the first and 10th distinct valid callbacks sooner (16.6 and 23.5 ms versus lava89lib 165.3 and 171.9 ms); NDK has the lowest median at the 100th event and final acceptance (123.1 and 400.3 ms). The roughly 1 ms NDK/nostr-tools final difference is not a robust ranking; their observed ranges overlap. All three sustain about 465–468 unique events/s with overlapping ranges because relay pacing dominates. The delayed ACK dominates all-relay publish; nostr-tools has the lowest measured median (156.6 ms). Thus a bulk throughput lead does not imply faster warm timeline opening, and the scenario exposes that tradeoff.
-- All 133 controlled samples and 27 scenario samples passed. Every scenario received the same 180 distinct valid events, rejected all 12 distinct invalid IDs, and saw the same 163 repeated valid and 12 repeated invalid wire frames. A [separate forced-timeout check](results/2026-12-04/checks/README.md) confirms unsuccessful samples are retained. See the raw observations above for ranges and evidence; no universal winner is claimed.
+- **Controlled bulk receipt.** lava89lib has the lowest median at every acceptance milestone for both bulk workloads. It finishes 2,000 verified receipts in 485.2 ms (4,122 events/s). The next-lowest median is 868.8 ms for rx-nostr with its verification Worker, and rx-nostr on the main thread takes 1,182.4 ms.
+- **Cold first event and publish.** nostr-tools reaches the first valid event in 7.5 ms from construction and a signed publish OK in 5.2 ms. Applesauce follows at 9.4 and 5.6 ms, with overlapping observed ranges for both operations. lava89lib takes 29.1 and 10.0 ms. nostr-tools also has the lowest median in both standalone verification batches.
+- **Warm paced multi-relay.** lava89lib reaches the first event in 183.2 ms and the final event in 567.0 ms. The other five arms have overlapping ranges, with first-event medians of 14.5–15.7 ms and final medians of 398.7–399.7 ms. Median steady receipt is about 465–466 unique events/s for all six arms. The delayed relay dominates all-relay publish, with medians between 154.4 and 157.9 ms.
+- All 259 controlled samples and 54 warm samples passed. Every warm sample accepted the same 180 distinct valid events, rejected all 12 distinct invalid IDs, and saw the same 163 repeated valid and 12 repeated invalid frames. The tables show the observed ranges and sample counts for each operation.
 
 ## Comparisons
 
@@ -53,7 +55,7 @@ Run the separate scenario from a clean checkout with:
 npm run benchmark:scenario
 ```
 
-Results are written to `results/latest/scenario/`. Set `SCENARIO_ROUNDS=1` for a smoke run or `SCENARIO_RESULTS_DIR` for a separate output directory. The recorded [nine-round scenario](results/2026-12-04/scenario/README.md) reports median / observed minimum / observed maximum for each operation, **not** estimated p95.
+Results are written to `results/latest/scenario/`. Set `SCENARIO_ROUNDS=1` for a smoke run or `SCENARIO_RESULTS_DIR` for a separate output directory. The recorded [nine-round scenario](results/2026-12-04/npm-0.1.0/scenario/README.md) reports median / observed minimum / observed maximum for each operation.
 
 Each sample uses three local WebSocket relays. A 24-event seed subscription warms the client, all connections and repeat authors before measurement; its timestamp range is disjoint from the measured timeline. The latter contains 180 distinct valid kind-1 events and 12 distinct invalid events (six corrupted signatures, six incorrect IDs), with overlapping relay feeds and deterministic duplicates. There are 343 valid frame deliveries and 24 invalid frame deliveries across the three relays. Valid content mixes short notes (60%), notes with approximately 2 KiB of content (25%), and tag-heavy notes with 24 tags (15%). Fixed test keys and repeat authors are used throughout. One final valid event is available only from the slow relay.
 

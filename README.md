@@ -35,6 +35,27 @@ nostr-tools uses its public direct Relay with default event verification; NDK us
 
 Fresh parsed events, already-loaded modules and a new browser context for each arm and sample. No relay, signing, JSON parsing, worker startup, or callback delivery is timed. Verify the canonical ID and Schnorr signature for every event and assert the full Boolean verdict vector. Batch sizes are 352 and 2,200 total events (320/2,000 valid plus 32/200 invalid). NDK's public event wrapper, structural validation, hash equality and signature verification are included. nostr-tools uses its public verifyEvent. lava89lib has no standalone public verification API at the measured version; N/A is not a loss or a win. A private Wasm probe would be a different API and is not measured here.
 
+### C. Warm multi-relay timeline (paced browser workload)
+
+Run the separate scenario from a clean checkout with:
+
+```sh
+npm run benchmark:scenario
+```
+
+Results are written to `results/latest/scenario/`. Set `SCENARIO_ROUNDS=1` for a smoke run or `SCENARIO_RESULTS_DIR` for a separate output directory. The recorded [nine-round scenario](results/2026-12-04/scenario/README.md) reports median / observed minimum / observed maximum for each operation, **not** estimated p95.
+
+Each sample uses three local WebSocket relays. A 24-event seed subscription warms the client, all connections and repeat authors before measurement; its timestamp range is disjoint from the measured timeline. The latter contains 180 distinct valid kind-1 events and 12 distinct invalid events (six corrupted signatures, six incorrect IDs), with overlapping relay feeds and deterministic duplicates. There are 343 valid frame deliveries and 24 invalid frame deliveries across the three relays. Valid content mixes short notes (60%), notes with approximately 2 KiB of content (25%), and tag-heavy notes with 24 tags (15%). Fixed test keys and repeat authors are used throughout. One final valid event is available only from the slow relay.
+
+Each relay responds to the same timeline filter with up to 12 events per batch. Initial response delays are 12 / 35 / 95 ms, inter-batch delays are 12 / 18 / 30 ms, and positive publish ACK delays are 8 / 25 / 150 ms, respectively. These are local timer-based scheduling targets, not measured WAN latencies. Seed responses are immediate. Every arm receives the same deterministic frames and timing policy; the runner checks actual frame IDs, all three EOSEs, the exact distinct accepted ID set, and one valid signed publication and positive ACK per relay. lava89lib and NDK use their public multi-relay client APIs; nostr-tools uses three public direct Relay connections. All use the same acceptance rules as suite A; a common caller-side set counts each accepted ID once. Library-native duplicate suppression and verification-result reuse are permitted (this is not a benchmark of independently verifying every repeated frame).
+
+- **First useful event:** warm subscription invocation to the first distinct valid callback (not construction, cache painting, or a DOM-render metric).
+- **All unique timeline events:** warm subscription invocation to the final distinct valid callback. Completion also requires EOSE.
+- **Steady receipt:** 179 inter-arrival intervals divided by first-to-last callback elapsed time, reported as unique events/second. This includes the relay pacing and slow-relay tail, so it is not maximum verification throughput.
+- **Signed publish to all relay OKs:** after the timeline, sign the same template with the same local signer and publish to all three relays. Timing ends when all three positive acknowledgements have been received, including the delayed relay, rather than at the first ACK.
+
+This is a synthetic warm reading/publishing model, not a production benchmark: no public relay, actual network RTT/TLS, relay database, retransmission, extension approval, persistent cache, or rendered UI is measured. Browser scheduling and host load affect realized delays. The controlled benchmark remains separate, with no pacing, and its bundle sizes do not include this scenario adapter.
+
 ### Size and timing
 
 Browser asset size is the sum of independently gzip-compressed JS/CSS/Wasm assets emitted by Vite for each separate benchmark adapter, including the common signer and adapter overhead, not the npm install size or library-only theoretical minimum. npm tarball size is the compressed published package (or prerelease archive) in bytes, excluding separately installed dependencies. See `sizes.json` for asset-level byte counts. A smaller bundle is not necessarily faster.

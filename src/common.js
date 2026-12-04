@@ -20,11 +20,11 @@ export function install(adapter) {
       const verifier = adapter.openVerifier ? await adapter.openVerifier() : adapter;
       try {
         const start = performance.now();
-        const results = rows.map(verifier.verify);
+        const results = verifier.verifyBatch ? verifier.verifyBatch(rows) : rows.map(verifier.verify);
         const verdicts = verifier.asyncVerify ? await Promise.all(results) : results;
         return { ms: performance.now() - start, verdicts };
       } finally {
-        if (adapter.openVerifier) verifier.close();
+        if (adapter.openVerifier) verifier.close?.();
       }
     }
     const start = performance.now();

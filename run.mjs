@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { verifyEvent, getEventHash, getPublicKey } from 'nostr-tools/pure';
 import { sampleTimeoutMs,deadline,idSetHash,failure,stats,cell } from './measurement.mjs';
-import { arms, comparators, installedVersions, packageVersion } from './comparators.mjs';
+import { arms, comparators, installedVersions, verifierVersions } from './comparators.mjs';
 import { buildCorpus, groupsFor, startTs } from './fixtures.mjs';
 import { relay } from './relay.mjs';
 
@@ -40,7 +40,7 @@ try {
     servers[arm]={p,url:'http://127.0.0.1:'+p.httpServer.address().port+'/'+arm+'.html'};
   }
   browser=await chromium.launch({headless:true});
-  const env={date:new Date().toISOString(),node:process.version,npm:command('npm',['--version']),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,rxNostrCryptoVersion:packageVersion('@rx-nostr/crypto'),corpusSha256:digest};
+  const env={date:new Date().toISOString(),node:process.version,npm:command('npm',['--version']),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,...verifierVersions(),corpusSha256:digest};
   writeFileSync(join(out,'environment.json'),JSON.stringify(env,null,2)+'\n');
   writeFileSync(join(out,'sizes.json'),JSON.stringify(sizes,null,2)+'\n');
   const ops=[['startup',0],['receipt',1],['receipt',320],['receipt',2000],['publish',0],['verify',320],['verify',2000]];

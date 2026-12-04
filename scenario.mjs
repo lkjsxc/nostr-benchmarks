@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { verifyEvent,getEventHash,getPublicKey } from 'nostr-tools/pure';
 import { sampleTimeoutMs,deadline,idSetHash,failure,stats,cell } from './measurement.mjs';
-import { arms, comparators, installedVersions, packageVersion } from './comparators.mjs';
+import { arms, comparators, installedVersions, verifierVersions } from './comparators.mjs';
 import { scenarioCorpus,seedStart,timelineStart } from './scenario-fixtures.mjs';
 import { scenarioRelay } from './scenario-relay.mjs';
 
@@ -27,7 +27,7 @@ const server=await preview({logLevel:'warn',build:{outDir:dist},preview:{host:'1
 let browser;
 try{
   browser=await chromium.launch({headless:true});
-  const env={date:new Date().toISOString(),node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,rxNostrCryptoVersion:packageVersion('@rx-nostr/crypto'),corpusSha256:digest,shaping:corpus.shaping,seedCount:corpus.seed.length,uniqueTimeline:corpus.timeline.length,invalidUnique:corpus.invalid.length,framesByRelay:corpus.feeds.map(f=>f.length)};
+  const env={date:new Date().toISOString(),node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,...verifierVersions(),corpusSha256:digest,shaping:corpus.shaping,seedCount:corpus.seed.length,uniqueTimeline:corpus.timeline.length,invalidUnique:corpus.invalid.length,framesByRelay:corpus.feeds.map(f=>f.length)};
   writeFileSync(join(out,'environment.json'),JSON.stringify(env,null,2)+'\n');
   const records=[];
   for(let round=0;round<rounds;round++)for(let j=0;j<arms.length;j++){

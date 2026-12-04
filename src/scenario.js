@@ -40,6 +40,9 @@ const adapters = {
       close:()=>relays.forEach(r=>r.close())
     };
   },
+  'rx-nostr': async urls => (await import('./rx-nostr-client.js')).openRxNostr(urls, signer),
+  'rx-nostr-worker': async urls => (await import('./rx-nostr-worker-client.js')).openRxNostrWorker(urls, signer),
+  applesauce: async urls => (await import('./applesauce-client.js')).openApplesauce(urls, signer),
   ndk: async urls=>{
     const {default:NDK,NDKEvent,NDKSubscriptionCacheUsage}=await import('@nostr-dev-kit/ndk');
     const ndk=new NDK({explicitRelayUrls:urls,enableOutboxModel:false,autoConnectUserRelays:false,

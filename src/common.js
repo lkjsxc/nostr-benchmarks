@@ -6,13 +6,26 @@ export const signer = {
   async getPublicKey() { return pubkey; },
   async signEvent(event) { return finalizeEvent(event, key); }
 };
+
+export async function signAndVerify(template, signer, verify) {
+  const event = structuredClone(await signer.signEvent({ ...template, pubkey: await signer.getPublicKey() }));
+  if (!await verify(event)) throw Error('invalid signer result');
+  return event;
+}
+
 export function install(adapter) {
   window.run = async ({ operation, url, groups, events }) => {
     if (operation === 'verify') {
       const rows = JSON.parse(JSON.stringify(events));
-      const start = performance.now();
-      const verdicts = rows.map(adapter.verify);
-      return { ms: performance.now() - start, verdicts };
+      const verifier = adapter.openVerifier ? await adapter.openVerifier() : adapter;
+      try {
+        const start = performance.now();
+        const results = rows.map(verifier.verify);
+        const verdicts = verifier.asyncVerify ? await Promise.all(results) : results;
+        return { ms: performance.now() - start, verdicts };
+      } finally {
+        if (adapter.openVerifier) verifier.close();
+      }
     }
     const start = performance.now();
     const client = await adapter.open(url, signer);

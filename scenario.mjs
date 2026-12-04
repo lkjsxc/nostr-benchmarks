@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { cpus, platform, release, arch } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -8,11 +8,10 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { verifyEvent,getEventHash,getPublicKey } from 'nostr-tools/pure';
 import { sampleTimeoutMs,deadline,idSetHash,failure,stats,cell } from './measurement.mjs';
+import { arms, comparators, installedVersions, packageVersion } from './comparators.mjs';
 import { scenarioCorpus,seedStart,timelineStart } from './scenario-fixtures.mjs';
 import { scenarioRelay } from './scenario-relay.mjs';
 
-const arms=['lava89lib','nostr-tools','ndk'];
-const names={lava89lib:'lava89lib','nostr-tools':'nostr-tools',ndk:'@nostr-dev-kit/ndk'};
 const rounds=Number(process.env.SCENARIO_ROUNDS||9);
 assert(Number.isInteger(rounds)&&rounds>0);
 const out=resolve(process.env.SCENARIO_RESULTS_DIR||'results/latest/scenario');
@@ -21,16 +20,14 @@ const corpus=scenarioCorpus();
 const digest=createHash('sha256').update(JSON.stringify(corpus)).digest('hex');
 const file=join(out,'runs.jsonl');
 writeFileSync(file,'');
-const pkg=JSON.parse(readFileSync('package.json','utf8'));
-const prerelease=pkg.dependencies.lava89lib.startsWith('file:');
-const versions=Object.fromEntries(arms.map(a=>[a,JSON.parse(readFileSync(join('node_modules',names[a],'package.json'))).version]));
+const versions=installedVersions();
 const dist=resolve('dist','scenario');
 await build({logLevel:'warn',worker:{format:'es'},build:{outDir:dist,emptyOutDir:true,rollupOptions:{input:resolve('scenario.html')}}});
 const server=await preview({logLevel:'warn',build:{outDir:dist},preview:{host:'127.0.0.1',port:0}});
 let browser;
 try{
   browser=await chromium.launch({headless:true});
-  const env={date:new Date().toISOString(),node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,prerelease,corpusSha256:digest,prereleaseArchiveSha256:prerelease?createHash('sha256').update(readFileSync(pkg.dependencies.lava89lib.slice(5))).digest('hex'):null,shaping:corpus.shaping,seedCount:corpus.seed.length,uniqueTimeline:corpus.timeline.length,invalidUnique:corpus.invalid.length,framesByRelay:corpus.feeds.map(f=>f.length)};
+  const env={date:new Date().toISOString(),node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),chromium:browser.version(),platform:platform(),kernel:release(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,rounds,sampleTimeoutMs,versions,rxNostrCryptoVersion:packageVersion('@rx-nostr/crypto'),corpusSha256:digest,shaping:corpus.shaping,seedCount:corpus.seed.length,uniqueTimeline:corpus.timeline.length,invalidUnique:corpus.invalid.length,framesByRelay:corpus.feeds.map(f=>f.length)};
   writeFileSync(join(out,'environment.json'),JSON.stringify(env,null,2)+'\n');
   const records=[];
   for(let round=0;round<rounds;round++)for(let j=0;j<arms.length;j++){
@@ -95,7 +92,8 @@ try{
   const metrics=[['first','First useful event (ms)'],['tenth','10th accepted event (ms)'],['hundredth','100th accepted event (ms)'],['last','All unique timeline events (ms)'],['receiptRate','Steady receipt (unique events/s)'],['publishMs','Signed publish to all relay OKs (ms)']];
   const summary=metrics.map(([key,metric])=>({metric,...Object.fromEntries(arms.map(a=>[a,stats(records.filter(r=>r.arm===a),key)]))}));
   writeFileSync(join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
-  let md='# Warm multi-relay timeline\n\n'+rounds+' rounds per client; median / observed min / max (not p95), (successful / attempted). See environment.json and runs.jsonl.\n\n| Metric | lava89lib '+(prerelease?'PRERELEASE':'')+' | nostr-tools | NDK |\n|---|---:|---:|---:|\n';
+  const labels=arms.map(arm=>comparators[arm].name+' '+versions[arm]);
+  let md='# Warm multi-relay timeline\n\n'+rounds+' rounds per client; median / observed min / max (not p95), (successful / attempted). See environment.json and runs.jsonl.\n\n| Metric | '+labels.join(' | ')+' |\n|---|'+arms.map(()=> '---:|').join('')+'\n';
   for(const row of summary)md+='| '+row.metric+' | '+arms.map(a=>cell(row[a])).join(' | ')+' |\n';
   const failures=records.filter(r=>r.status!=='ok');
   md+='\n## Sample outcomes\n\n'+(records.length-failures.length)+' / '+records.length+' successful. Failures/timeouts: '+failures.length+'. See runs.jsonl for errors and relay observations.\n';

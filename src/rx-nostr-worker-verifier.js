@@ -7,12 +7,13 @@ export function createWorkerVerifier() {
     fallback() { throw Error('rx-nostr verification Worker is unavailable'); }
   });
   const ready = new Promise((resolve, reject) => {
+    // The service must handle the pong before we read its status.
+    service.start();
     worker.addEventListener('message', () => {
       if (service.status === 'active') resolve();
       else reject(Error('rx-nostr verification Worker did not start'));
     }, { once: true });
     worker.addEventListener('error', () => reject(Error('rx-nostr verification Worker failed to load')), { once: true });
-    service.start();
   });
   let timer;
   const deadline = new Promise((_, reject) => {

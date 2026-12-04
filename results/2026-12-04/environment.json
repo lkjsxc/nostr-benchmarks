@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T02:05:45.658Z",
+  "date": "2026-12-04T02:17:07.162Z",
   "node": "v24.18.1",
   "npm": "11.16.0",
   "chromium": "158.0.8127.18",
@@ -9,6 +9,7 @@
   "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
   "logicalCpus": 32,
   "rounds": 7,
+  "sampleTimeoutMs": 30000,
   "versions": {
     "lava89lib": "0.1.0",
     "nostr-tools": "2.26.1",

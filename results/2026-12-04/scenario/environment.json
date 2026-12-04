@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-04T02:18:34.905Z",
+  "node": "v24.18.1",
+  "npm": "11.16.0",
+  "chromium": "158.0.8127.18",
+  "platform": "linux",
+  "kernel": "7.3.6-arch1-2",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "logicalCpus": 32,
+  "rounds": 9,
+  "sampleTimeoutMs": 30000,
+  "versions": {
+    "lava89lib": "0.1.0",
+    "nostr-tools": "2.26.1",
+    "ndk": "3.0.3"
+  },
+  "prerelease": true,
+  "corpusSha256": "77c59aac29c1fb12ac780eddf61ae57532534a023f92d5cbcefef310528f8a80",
+  "prereleaseArchiveSha256": "f1a2a3b81b6960da111cea2c276c4c3725b005f06f77d3b3c585e21d9f0f6bb7",
+  "shaping": [
+    {
+      "initialMs": 12,
+      "batchMs": 12,
+      "ackMs": 8,
+      "batchSize": 12
+    },
+    {
+      "initialMs": 35,
+      "batchMs": 18,
+      "ackMs": 25,
+      "batchSize": 12
+    },
+    {
+      "initialMs": 95,
+      "batchMs": 30,
+      "ackMs": 150,
+      "batchSize": 12
+    }
+  ],
+  "seedCount": 24,
+  "uniqueTimeline": 180,
+  "invalidUnique": 12,
+  "framesByRelay": [
+    122,
+    122,
+    123
+  ]
+}

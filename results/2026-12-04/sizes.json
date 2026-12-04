@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "prerelease": true,
     "npmTarballBytes": 490258,
-    "browserGzipBytes": 403424,
+    "browserGzipBytes": 403494,
     "assets": [
       {
         "file": "assets/lava89_engine_bg-BtsLNWY8.wasm",
@@ -11,9 +11,9 @@
         "gzipBytes": 384772
       },
       {
-        "file": "assets/lava89lib-DewDD23p.js",
-        "bytes": 31615,
-        "gzipBytes": 13011
+        "file": "assets/lava89lib-CTqP9CJN.js",
+        "bytes": 31743,
+        "gzipBytes": 13081
       },
       {
         "file": "assets/worker-xRfMEmlk.js",
@@ -26,12 +26,12 @@
     "version": "2.26.1",
     "prerelease": false,
     "npmTarballBytes": 1138700,
-    "browserGzipBytes": 15057,
+    "browserGzipBytes": 15123,
     "assets": [
       {
-        "file": "assets/nostr-tools-BdUV1nQE.js",
-        "bytes": 40897,
-        "gzipBytes": 15057
+        "file": "assets/nostr-tools-Cdy80MI_.js",
+        "bytes": 41025,
+        "gzipBytes": 15123
       }
     ]
   },
@@ -39,12 +39,12 @@
     "version": "3.0.3",
     "prerelease": false,
     "npmTarballBytes": 901734,
-    "browserGzipBytes": 116922,
+    "browserGzipBytes": 116989,
     "assets": [
       {
-        "file": "assets/ndk-DUuEvOSp.js",
-        "bytes": 391429,
-        "gzipBytes": 116922
+        "file": "assets/ndk-BdcFzjfV.js",
+        "bytes": 391557,
+        "gzipBytes": 116989
       }
     ]
   }

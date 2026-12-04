@@ -1,0 +1,51 @@
+{
+  "lava89lib": {
+    "version": "0.1.0",
+    "prerelease": true,
+    "npmTarballBytes": 490258,
+    "browserGzipBytes": 403424,
+    "assets": [
+      {
+        "file": "assets/lava89_engine_bg-BtsLNWY8.wasm",
+        "bytes": 1192366,
+        "gzipBytes": 384772
+      },
+      {
+        "file": "assets/lava89lib-DewDD23p.js",
+        "bytes": 31615,
+        "gzipBytes": 13011
+      },
+      {
+        "file": "assets/worker-xRfMEmlk.js",
+        "bytes": 16785,
+        "gzipBytes": 5641
+      }
+    ]
+  },
+  "nostr-tools": {
+    "version": "2.26.1",
+    "prerelease": false,
+    "npmTarballBytes": 1138700,
+    "browserGzipBytes": 15057,
+    "assets": [
+      {
+        "file": "assets/nostr-tools-BdUV1nQE.js",
+        "bytes": 40897,
+        "gzipBytes": 15057
+      }
+    ]
+  },
+  "ndk": {
+    "version": "3.0.3",
+    "prerelease": false,
+    "npmTarballBytes": 901734,
+    "browserGzipBytes": 116922,
+    "assets": [
+      {
+        "file": "assets/ndk-DUuEvOSp.js",
+        "bytes": 391429,
+        "gzipBytes": 116922
+      }
+    ]
+  }
+}

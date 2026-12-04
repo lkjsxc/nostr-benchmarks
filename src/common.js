@@ -1,0 +1,67 @@
+import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+
+const key = new Uint8Array(32).fill(7);
+const pubkey = getPublicKey(key);
+export const signer = {
+  async getPublicKey() { return pubkey; },
+  async signEvent(event) { return finalizeEvent(event, key); }
+};
+export function install(adapter) {
+  window.run = async ({ operation, url, groups, events }) => {
+    if (operation === 'verify') {
+      const rows = JSON.parse(JSON.stringify(events));
+      const start = performance.now();
+      const verdicts = rows.map(adapter.verify);
+      return { ms: performance.now() - start, verdicts };
+    }
+    const start = performance.now();
+    const client = await adapter.open(url, signer);
+    const ready = performance.now() - start;
+    async function read(filters) {
+      const begin = performance.now();
+      const ids = [], seen = new Set(), subs = [];
+      let first = null, last = null, eoses = 0, duplicates = 0;
+      try {
+        return await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(Error('timeout at '+ids.length+' events; EOSE '+eoses)), 15000);
+          const fail = e => { clearTimeout(timeout); reject(e); };
+          for (const group of filters) {
+            subs.push(client.subscribe(group, {
+              onEvent(event) {
+                if (seen.has(event.id)) { duplicates++; return; }
+                const elapsed = performance.now() - begin;
+                first ??= elapsed;
+                last = elapsed;
+                ids.push(event.id);
+                seen.add(event.id);
+              },
+              onEose() {
+                if (++eoses === filters.length) {
+                  const eose = performance.now() - begin;
+                  clearTimeout(timeout);
+                  resolve({ first, last, eose, ids, duplicates, eoses });
+                }
+              },
+              onError: fail
+            }));
+          }
+        });
+      } finally { for (const sub of subs) sub.close(); }
+    }
+    try {
+      if (operation === 'startup') return { ready };
+      if (operation === 'receipt') {
+        const result = await read(groups);
+        return { ready, ...result, constructionToFirst: ready + result.first };
+      }
+      if (operation === 'publish') {
+        await read([[{ kinds: [1], limit: 0 }]]);
+        const template = { kind: 1, created_at: 1760003000, tags: [['t','bench']], content: 'synthetic publish' };
+        const begin = performance.now();
+        const id = await client.publish(template);
+        return { ms: performance.now() - begin, id };
+      }
+      throw Error('unknown operation');
+    } finally { await client.close(); }
+  };
+}

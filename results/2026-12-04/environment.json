@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04T02:01:08.876Z",
+  "node": "v24.18.1",
+  "npm": "11.16.0",
+  "chromium": "158.0.8127.18",
+  "platform": "linux",
+  "kernel": "7.3.6-arch1-2",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "logicalCpus": 32,
+  "rounds": 7,
+  "versions": {
+    "lava89lib": "0.1.0",
+    "nostr-tools": "2.26.1",
+    "ndk": "3.0.3"
+  },
+  "corpusSha256": "6faf50015e48119a05d9d05e37b82552b05f18f90b63544e01864c1d490151fa",
+  "prerelease": true,
+  "prereleaseArchiveSha256": "f1a2a3b81b6960da111cea2c276c4c3725b005f06f77d3b3c585e21d9f0f6bb7"
+}
